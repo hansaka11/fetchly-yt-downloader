@@ -1,0 +1,32 @@
+{
+  "name": "downlink-yt-downloader",
+  "version": "1.0.0",
+  "description": "Local YouTube video and audio downloader web app (Express + yt-dlp + Tailwind CSS) for educational and testing use.",
+  "private": true,
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch-path=server --watch-path=shared server/index.js",
+    "demo": "node server/index.js --demo",
+    "setup": "node scripts/setup.js",
+    "build:vercel": "node scripts/build-vercel.mjs",
+    "build:css": "tailwindcss -i src/styles.css -o public/css/styles.css --minify",
+    "watch:css": "tailwindcss -i src/styles.css -o public/css/styles.css --watch",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "optionalDependencies": {
+    "ffmpeg-static": "^5.3.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

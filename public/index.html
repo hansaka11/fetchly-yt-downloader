@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fetchly: download YouTube videos as MP4 or MP3</title>
+  <meta name="description" content="A local web app for saving YouTube videos as MP4 or MP3. Paste a link, choose a quality, download.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f3f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191b20" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Sets the theme before first paint to avoid a flash of the wrong theme. -->
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/config.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body class="min-h-dvh bg-bg font-sans text-ink antialiased">
+  <!-- Cursor Motion Background Layer -->
+  <!-- Multi-Color Aurora Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <span class="aurora-blob blob-1"></span>
+    <span class="aurora-blob blob-2"></span>
+    <span class="aurora-blob blob-3"></span>
+    <span class="aurora-cursor"></span>
+  </div>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <header>
+    <nav class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8" aria-label="Main">
+      <a href="/" class="flex items-center gap-2.5 rounded-lg" aria-label="Fetchly, start over">
+        <!-- නව Fetchly Play + Download Logo Icon -->
+        <img src="/favicon.png" alt="Fetchly" class="brand-logo" />
+        <span class="wordmark">Fetchly</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <span id="demo-badge" class="badge" hidden>Demo mode</span>
+        <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark theme">
+          <svg class="size-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="hidden size-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="mx-auto max-w-3xl px-5 pb-16 sm:px-8">
+    <section class="pt-8 text-center sm:pt-16" aria-labelledby="page-title">
+      <h1 id="page-title" class="headline mx-auto max-w-[14ch] sm:max-w-[16ch]">Download YouTube videos and audio</h1>
+      <p class="lede mx-auto mt-5 max-w-[36rem] text-muted">Paste a link, choose a quality, and save it as an MP4 video or an MP3 audio file.</p>
+
+      <div id="system-notice" class="notice mt-8" hidden></div>
+
+      <form id="url-form" class="mt-8 text-left" novalidate>
+        <label for="url-input" class="sr-only">YouTube video link</label>
+        <div id="url-slot" class="slot grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-2 sm:flex">
+          <svg class="ml-2 size-5 flex-none text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <input id="url-input" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 placeholder="https://www.youtube.com/watch?v=…" aria-describedby="url-hint url-error" class="sm:flex-1">
+          <div class="col-span-2 grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:flex sm:flex-none">
+            <button id="paste-btn" type="button" class="btn btn-quiet">
+              <svg class="size-[1.125rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              Paste
+            </button>
+            <button id="submit-btn" type="submit" class="btn btn-primary px-5 sm:min-w-[10rem]">
+              <span class="spinner" hidden></span>
+              <span class="submit-label">Get video</span>
+            </button>
+          </div>
+        </div>
+        <p id="url-hint" class="mt-2.5 px-1 text-sm text-muted">Works with youtube.com, youtu.be, Shorts and YouTube Music links.</p>
+        <div id="url-error" class="mt-2.5 px-1 text-sm" role="alert" hidden>
+          <p class="error-message font-semibold text-danger"></p>
+          <details class="error-detail mt-1.5 text-muted" hidden>
+            <summary class="cursor-pointer select-none hover:text-ink">Technical details</summary>
+            <p class="error-detail-text mt-1 break-words"></p>
+          </details>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" class="mt-10 sm:mt-14" aria-label="Video and download options">
+      <p id="sr-status" class="sr-only" role="status"></p>
+      <!-- Shown while the video details load -->
+      <div id="skeleton" class="panel p-4 sm:p-5" aria-hidden="true" hidden>
+        <div class="grid gap-5 sm:grid-cols-[16rem_minmax(0,1fr)]">
+          <div class="skeleton aspect-video rounded-xl"></div>
+          <div class="space-y-3 py-1">
+            <div class="skeleton h-5 w-11/12"></div>
+            <div class="skeleton h-5 w-2/3"></div>
+            <div class="skeleton h-4 w-1/3"></div>
+            <div class="grid grid-cols-3 gap-3 pt-3">
+              <div class="skeleton h-9"></div><div class="skeleton h-9"></div><div class="skeleton h-9"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video preview + download options -->
+      <article id="result" class="panel overflow-hidden" aria-labelledby="video-title" hidden>
+        <div class="grid gap-5 p-4 sm:grid-cols-[16rem_minmax(0,1fr)] sm:p-5">
+          <div class="relative aspect-video overflow-hidden rounded-xl bg-sunken">
+            <img id="thumb" class="size-full object-cover" alt="" referrerpolicy="no-referrer" decoding="async">
+            <span id="thumb-duration" class="timecode" hidden></span>
+          </div>
+          <div class="min-w-0">
+            <h2 id="video-title" class="line-clamp-3 text-lg font-semibold leading-snug sm:text-xl"></h2>
+            <div class="mt-2.5 flex min-w-0 items-center gap-2 text-[0.9375rem]">
+              <span id="channel-avatar" class="avatar" aria-hidden="true"></span>
+              <a id="channel-link" class="truncate text-muted underline-offset-4 hover:text-ink hover:underline" target="_blank" rel="noopener noreferrer"></a>
+              <span id="channel-name" class="truncate text-muted" hidden></span>
+            </div>
+            <dl class="mt-5 grid grid-cols-3 gap-3 text-sm">
+              <div>
+                <dt class="text-muted">Duration</dt>
+                <dd id="stat-duration" class="mt-0.5 font-semibold tabular-nums"></dd>
+              </div>
+              <div>
+                <dt class="text-muted">Views</dt>
+                <dd id="stat-views" class="mt-0.5 font-semibold tabular-nums"></dd>
+              </div>
+              <div>
+                <dt class="text-muted">Uploaded</dt>
+                <dd id="stat-uploaded" class="mt-0.5 font-semibold"></dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <p id="video-notice" class="mx-4 mb-4 rounded-xl bg-sunken px-4 py-3 text-sm sm:mx-5" hidden></p>
+
+        <div class="border-t border-line">
+          <div class="px-4 pt-4 sm:px-5">
+            <div class="tabs" role="tablist" aria-label="Download format">
+              <button id="tab-video" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-video">Video (MP4)</button>
+              <button id="tab-audio" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-audio" tabindex="-1">Audio (MP3)</button>
+            </div>
+          </div>
+          <div id="panel-video" role="tabpanel" aria-labelledby="tab-video" class="pt-2">
+            <ul id="video-options" class="option-list"></ul>
+          </div>
+          <div id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" class="pt-2" hidden>
+            <ul id="audio-options" class="option-list"></ul>
+            <p id="audio-note" class="mx-4 mb-4 mt-1 text-sm text-muted sm:mx-5" hidden></p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-3xl px-5 pb-10 text-center text-sm text-muted sm:px-8">
+    <p>For personal and educational use. Only download videos you own or have permission to save, and follow YouTube’s Terms of Service.</p>
+    
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <template id="option-template">
+    <li class="option" data-state="idle">
+      <div class="option-main">
+        <div class="option-quality">
+          <span class="option-label"></span>
+          <span class="option-badge badge" hidden></span>
+        </div>
+        <div class="option-meta">
+          <span class="option-details"></span>
+          <span class="option-size"></span>
+        </div>
+        <div class="option-action">
+          <button type="button" class="option-button btn btn-outline">Download</button>
+        </div>
+      </div>
+      <div class="option-progress mt-3" hidden>
+        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+          <div class="track-fill signal-bars"></div>
+        </div>
+        <div class="progress-meta">
+          <span class="progress-label"></span>
+          <span class="progress-stats"></span>
+        </div>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

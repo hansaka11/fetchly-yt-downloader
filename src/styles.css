@@ -1,0 +1,595 @@
+/*
+ * Tailwind CSS v4 source. Build with `npm run build:css` (or `npm run watch:css`).
+ * Output: public/css/styles.css (prebuilt and committed, so `npm start` works without a build).
+ */
+@import "tailwindcss" source(none);
+@source "../public";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Archivo variable font: weight 100–900 and width 62–125%. Self-hosted, SIL OFL (public/fonts/OFL.txt). */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/archivo-latin-ext-standard-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("/fonts/archivo-latin-standard-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Design tokens ───────────────────────────────────────────────────────
+   A monochrome interface. The only colour is the TV test signal (SMPTE-style
+   colour bars), used for the logo, the spinner and download progress. */
+:root {
+  --c-bg: #f2f3f5;
+  --c-surface: #ffffff;
+  --c-sunken: #e8eaee;
+  --c-ink: #16181d;
+  --c-muted: #5b6270;
+  --c-line: #dcdfe5;
+  --c-strong-line: #8b919c;
+  --c-on-ink: #ffffff;
+  --c-danger: #c42d22;
+  --c-success: #2e7d3a;
+  --c-focus: #2a3fc4;
+
+  --bar-1: #c9ccd2;
+  --bar-2: #e2c51b;
+  --bar-3: #17a9ba;
+  --bar-4: #3aa847;
+  --bar-5: #b8399f;
+  --bar-6: #d1372b;
+  --bar-7: #2a3fc4;
+
+  color-scheme: light;
+}
+
+.dark {
+  --c-bg: #191b20;
+  --c-surface: #212329;
+  --c-sunken: #2b2e35;
+  --c-ink: #eceef2;
+  --c-muted: #9aa1ae;
+  --c-line: #31343c;
+  --c-strong-line: #737985;
+  --c-on-ink: #191b20;
+  --c-danger: #ff7b70;
+  --c-success: #6fd07c;
+  --c-focus: #8ea0ff;
+
+  --bar-1: #d9dce1;
+  --bar-2: #f0d32a;
+  --bar-3: #29c3d4;
+  --bar-4: #4cc25a;
+  --bar-5: #d24cb8;
+  --bar-6: #ef5145;
+  --bar-7: #5c6ff0;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-strong-line: var(--c-strong-line);
+  --color-on-ink: var(--c-on-ink);
+  --color-danger: var(--c-danger);
+  --color-success: var(--c-success);
+  --color-focus: var(--c-focus);
+}
+
+@theme {
+  /* Sinhala/Tamil titles fall back to the system's Noto/Iskoola Pota fonts. */
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-stretch: 100%;
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--bar-3) 35%, transparent);
+  }
+}
+
+@layer components {
+  /* ── Type ─────────────────────────────────────────────────────────── */
+  .headline {
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: clamp(2.125rem, 1.1rem + 4.4vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .wordmark {
+    font-stretch: 125%;
+    font-weight: 780;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* ── Colour bars ──────────────────────────────────────────────────── */
+  .signal-bars {
+    background: linear-gradient(
+      90deg,
+      var(--bar-1) 0 14.2857%,
+      var(--bar-2) 0 28.5714%,
+      var(--bar-3) 0 42.8571%,
+      var(--bar-4) 0 57.1428%,
+      var(--bar-5) 0 71.4285%,
+      var(--bar-6) 0 85.7142%,
+      var(--bar-7) 0 100%
+    );
+  }
+
+  /* ── Buttons ──────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.125rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--c-ink) 84%, var(--c-bg));
+  }
+  .btn-primary:disabled {
+    opacity: 0.85;
+  }
+  .btn-quiet {
+    background: var(--c-sunken);
+    color: var(--c-ink);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--c-sunken) 70%, var(--c-strong-line));
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--c-ink);
+    border: 1px solid var(--c-strong-line);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--c-ink);
+    border-color: var(--c-ink);
+    color: var(--c-on-ink);
+  }
+  .btn-outline:disabled {
+    border-color: var(--c-line);
+    color: var(--c-muted);
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    color: var(--c-ink);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .icon-btn:hover {
+    background: var(--c-sunken);
+  }
+
+  /* ── Link input ("the slot") ──────────────────────────────────────── */
+  .slot {
+    background: var(--c-surface);
+    border: 1.5px solid var(--c-strong-line);
+    border-radius: 1.125rem;
+    padding: 0.5rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .slot:focus-within {
+    border-color: var(--c-ink);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-ink) 12%, transparent);
+  }
+  .slot[data-invalid] {
+    border-color: var(--c-danger);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-danger) 14%, transparent);
+  }
+  .slot input {
+    min-width: 0;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: none;
+    font-size: 1.0625rem;
+    padding: 0.625rem 0.25rem;
+    color: var(--c-ink);
+  }
+  .slot input::placeholder {
+    color: var(--c-muted);
+    opacity: 1;
+  }
+
+  /* ── Spinner: the colour bars as a dial ───────────────────────────── */
+  .spinner {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--bar-2) 0 56deg, transparent 0 60deg,
+      var(--bar-3) 0 116deg, transparent 0 120deg,
+      var(--bar-4) 0 176deg, transparent 0 180deg,
+      var(--bar-5) 0 236deg, transparent 0 240deg,
+      var(--bar-6) 0 296deg, transparent 0 300deg,
+      var(--bar-7) 0 356deg, transparent 0 360deg
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    animation: spin 0.9s linear infinite;
+  }
+
+  /* ── Panels ───────────────────────────────────────────────────────── */
+  .panel {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 1.25rem;
+  }
+  .notice {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    text-align: left;
+    padding: 0.875rem 1rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .notice[data-tone="error"] {
+    border-color: color-mix(in oklab, var(--c-danger) 50%, var(--c-line));
+  }
+  .notice code,
+  .toast code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    border-radius: 0.375rem;
+    background: var(--c-sunken);
+    white-space: nowrap;
+  }
+  .notice-mark {
+    width: 1.375rem;
+    height: 0.875rem;
+    margin-top: 0.25rem;
+    flex: none;
+    border-radius: 0.1875rem;
+  }
+
+  /* ── Thumbnail ────────────────────────────────────────────────────── */
+  .timecode {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.125rem 0.4rem;
+    border-radius: 0.375rem;
+    background: rgb(0 0 0 / 0.78);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* ── Tabs (segmented) ─────────────────────────────────────────────── */
+  .tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 0.875rem;
+    background: var(--c-sunken);
+  }
+  .tab {
+    padding: 0.5rem 1rem;
+    border-radius: 0.625rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--c-muted);
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .tab:hover {
+    color: var(--c-ink);
+  }
+  .tab[aria-selected="true"] {
+    background: var(--c-surface);
+    color: var(--c-ink);
+    box-shadow: 0 0 0 1px var(--c-line), 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+
+  /* ── Download options ─────────────────────────────────────────────── */
+  .option {
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .option:first-child {
+    border-top: 0;
+  }
+  .option-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "quality action" "meta action";
+    column-gap: 1rem;
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+  .option-quality {
+    grid-area: quality;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .option-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+  .option-size {
+    font-variant-numeric: tabular-nums;
+  }
+  .option-action {
+    grid-area: action;
+  }
+  .option-action .btn {
+    min-width: 7.5rem;
+  }
+  .badge {
+    padding: 0.0625rem 0.4rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--c-line);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .option[data-available="false"] .option-quality {
+    color: var(--c-muted);
+  }
+
+  @media (min-width: 40rem) {
+    .option-main {
+      grid-template-columns: 9rem minmax(0, 1fr) 7.5rem auto;
+      grid-template-areas: "quality details size action";
+    }
+    .option-meta {
+      display: contents;
+    }
+    .option-details {
+      grid-area: details;
+    }
+    .option-size {
+      grid-area: size;
+      text-align: right;
+    }
+  }
+
+  /* ── Progress: the colour bars fill in as the file arrives ────────── */
+  .track {
+    position: relative;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--c-sunken);
+    overflow: hidden;
+  }
+  .track-fill {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
+    transition: clip-path 0.35s ease;
+  }
+  .track[data-indeterminate] .track-fill {
+    clip-path: none;
+    mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+    mask-size: 40% 100%;
+    mask-repeat: no-repeat;
+    animation: scan 1.5s ease-in-out infinite;
+  }
+  .option[data-state="error"] .track-fill,
+  .option[data-state="cancelled"] .track-fill {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+  .progress-meta .progress-stats {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .option[data-state="done"] .progress-label {
+    color: var(--c-success);
+    font-weight: 600;
+  }
+  .option[data-state="error"] .progress-label {
+    color: var(--c-danger);
+    font-weight: 600;
+  }
+
+  /* ── Skeleton ─────────────────────────────────────────────────────── */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--c-sunken);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c-surface) 65%, transparent), transparent);
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* ── Toasts ───────────────────────────────────────────────────────── */
+  .toasts {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 1rem;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    pointer-events: none;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    max-width: 30rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+    font-size: 0.9375rem;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast[data-show] {
+    opacity: 1;
+    transform: none;
+  }
+  .toast-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--bar-3);
+  }
+  .toast[data-tone="success"] .toast-dot {
+    background: var(--bar-4);
+  }
+  .toast[data-tone="error"] .toast-dot {
+    background: var(--bar-6);
+  }
+  .toast code {
+    background: color-mix(in oklab, var(--c-on-ink) 16%, transparent);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 60;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.625rem;
+    background: var(--c-ink);
+    color: var(--c-on-ink);
+    font-weight: 600;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes scan {
+  from {
+    mask-position: -80% 0;
+  }
+  to {
+    mask-position: 180% 0;
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+  .track[data-indeterminate] .track-fill {
+    animation: none;
+    mask-image: none;
+    opacity: 0.5;
+  }
+  .skeleton::after {
+    animation: none;
+  }
+  .toast,
+  .track-fill {
+    transition: none;
+  }
+}
