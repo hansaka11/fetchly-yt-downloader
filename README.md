@@ -1,4 +1,4 @@
-# Fetchly — YouTube Video & Audio Downloader
+# Fetchly - YouTube Video & Audio Downloader
 
 A modern, fast web app to fetch YouTube video details and save them as **MP4** (1080p, 720p, 480p, 360p) or **MP3** (320 or 128 kbps).
 
