@@ -65,6 +65,33 @@ export async function createContext(config) {
 export function createApp(context) {
   const { config } = context;
   const app = express();
+  // SnapDeploy reverse proxy හරහා එන සැබෑ IP හඳුනා ගැනීමට
+app.set("trust proxy", 1);
+
+// සියලුම Requests (OPTIONS සහ 429 දෝෂ ඇතුළුව) සඳහා පළමුව CORS Headers යෙදීම
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  const allowed = (process.env.ALLOWED_ORIGIN || "*")
+    .split(",")
+    .map((s) => s.trim().replace(/\/$/, ""));
+
+  if (
+    allowed.includes("*") ||
+    (origin && allowed.includes(origin)) ||
+    (origin && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin))
+  ) {
+    res.setHeader("Access-Control-Allow-Origin", origin || "*");
+  }
+
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
   app.disable('x-powered-by');
   app.use(securityHeaders());

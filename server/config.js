@@ -65,7 +65,7 @@ export function loadConfig({ argv = process.argv.slice(2), env = process.env, ov
     infoCacheTtlMs: intEnv(env, 'INFO_CACHE_MINUTES', 20) * 60_000,
     infoTimeoutMs: Math.max(10, intEnv(env, 'INFO_TIMEOUT_SECONDS', 90)) * 1000,
     maxDurationSeconds: intEnv(env, 'MAX_DURATION_MINUTES', 0) * 60,
-    rateLimitPerMinute: intEnv(env, 'RATE_LIMIT_PER_MINUTE', 40),
+    rateLimitPerMinute: intEnv(env, 'RATE_LIMIT_PER_MINUTE', 100),
 
     ...overrides,
   };
