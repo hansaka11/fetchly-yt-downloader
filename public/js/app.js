@@ -1,6 +1,7 @@
-import { parseYouTubeUrl } from '/shared/youtube-url.js';
-import * as api from './api.js';
-import { formatBytes, formatCount, formatDate, formatDuration, formatSpeed, formatTimeLeft, initial } from './format.js';
+import { parseYouTubeUrl } from '/shared/youtube-url.js?v=2';
+import * as api from './api.js?v=2';
+import { formatBytes, formatCount, formatDate, formatDuration, formatSpeed, formatTimeLeft, initial } from './format.js?v=2';
+import * as motion from './motion.js?v=2';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const TERMINAL = new Set(['done', 'error', 'cancelled']);
@@ -8,10 +9,11 @@ const ACTIVE = new Set(['starting', 'queued', 'running']);
 const touch = window.matchMedia('(pointer: coarse)').matches;
 const mac = /Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? '');
 const pasteHint = touch ? 'Long-press the link box and choose Paste.' : `Press ${mac ? '⌘V' : 'Ctrl+V'} to paste.`;
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const THEME_COLORS = { light: '#f2f3f5', dark: '#191b20' };
 
 const els = {
   themeToggle: $('#theme-toggle'),
+  themeColors: [...document.querySelectorAll('meta[name="theme-color"]')],
   demoBadge: $('#demo-badge'),
   notice: $('#system-notice'),
   form: $('#url-form'),
@@ -26,6 +28,7 @@ const els = {
   srStatus: $('#sr-status'),
   skeleton: $('#skeleton'),
   result: $('#result'),
+  thumbFrame: $('#thumb-frame'),
   thumb: $('#thumb'),
   thumbDuration: $('#thumb-duration'),
   title: $('#video-title'),
@@ -36,6 +39,7 @@ const els = {
   statViews: $('#stat-views'),
   statUploaded: $('#stat-uploaded'),
   videoNotice: $('#video-notice'),
+  tablist: $('[role="tablist"]'),
   tabs: [...document.querySelectorAll('[role="tab"]')],
   videoList: $('#video-options'),
   audioList: $('#audio-options'),
@@ -68,23 +72,73 @@ function setRichText(el, text) {
   );
 }
 
+/**
+ * Shows a short message at the bottom of the screen. It stays a little longer while you
+ * hover or hold it, and while this tab is in the background, so it isn't missed.
+ * Tap it or swipe it sideways to dismiss it.
+ */
 function toast(text, tone = 'info', timeout = 5000) {
   const el = document.createElement('div');
   el.className = 'toast';
   el.dataset.tone = tone;
+  el.style.setProperty('--toast-ms', `${timeout}ms`);
   const dot = document.createElement('span');
   dot.className = 'toast-dot';
   dot.setAttribute('aria-hidden', 'true');
   const body = document.createElement('span');
   setRichText(body, text);
   el.append(dot, body);
+
+  let remaining = timeout;
+  let startedAt = 0;
+  let timer = 0;
+  const holds = new Set();
+
+  const close = (swiped = false) => {
+    if (el.hasAttribute('data-leaving')) return;
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onVisibility);
+    el.setAttribute('data-leaving', '');
+    if (!swiped) el.removeAttribute('data-show');
+    setTimeout(() => el.remove(), 260);
+  };
+  const hold = (reason, on) => {
+    if (el.hasAttribute('data-leaving')) return;
+    const wasHeld = holds.size > 0;
+    if (on) holds.add(reason);
+    else holds.delete(reason);
+    if (holds.size > 0 && !wasHeld) {
+      clearTimeout(timer);
+      remaining -= performance.now() - startedAt;
+      el.setAttribute('data-paused', '');
+    } else if (holds.size === 0 && wasHeld) {
+      startedAt = performance.now();
+      timer = setTimeout(close, Math.max(remaining, 600));
+      el.removeAttribute('data-paused');
+    }
+  };
+  const onVisibility = () => hold('hidden', document.hidden);
+
+  el.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse') hold('hover', true);
+  });
+  el.addEventListener('pointerleave', () => hold('hover', false));
+  motion.swipeable(el, {
+    onHold: (on) => hold('press', on),
+    onDismiss: (direction) => close(direction !== 0),
+  });
+  document.addEventListener('visibilitychange', onVisibility);
+
   els.toasts.append(el);
   while (els.toasts.children.length > 3) els.toasts.firstElementChild.remove();
-  requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute('data-show', '')));
-  setTimeout(() => {
-    el.removeAttribute('data-show');
-    setTimeout(() => el.remove(), 250);
-  }, timeout);
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      el.setAttribute('data-show', '');
+      startedAt = performance.now();
+      timer = setTimeout(close, remaining);
+      if (document.hidden) hold('hidden', true);
+    })
+  );
 }
 
 function showNotice(tone, text) {
@@ -112,6 +166,8 @@ function savedTheme() {
 function setTheme(theme, { save = false } = {}) {
   document.documentElement.classList.toggle('dark', theme === 'dark');
   els.themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  // The phone's status bar follows the theme you picked, not just the system setting.
+  for (const meta of els.themeColors) meta.setAttribute('content', THEME_COLORS[theme]);
   if (save) {
     try {
       localStorage.setItem('theme', theme);
@@ -123,7 +179,8 @@ function setTheme(theme, { save = false } = {}) {
 
 setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 els.themeToggle.addEventListener('click', () => {
-  setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', { save: true });
+  const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+  motion.switchTheme(() => setTheme(next, { save: true }), els.themeToggle);
 });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
   if (!savedTheme()) setTheme(event.matches ? 'dark' : 'light');
@@ -131,7 +188,8 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (ev
 
 // ── Link input ───────────────────────────────────────────────────────────
 
-function showInputError(message, detail) {
+function showInputError(message, detail, { shake = false } = {}) {
+  if (shake) motion.shake(els.slot);
   els.slot.dataset.invalid = '';
   els.input.setAttribute('aria-invalid', 'true');
   $('.error-message', els.error).textContent = message;
@@ -151,6 +209,7 @@ function clearInputError() {
 }
 
 function setLoading(loading) {
+  motion.setBusy(loading);
   els.submit.disabled = loading;
   els.spinner.hidden = !loading;
   els.submitLabel.textContent = loading ? 'Getting video' : 'Get video';
@@ -164,10 +223,12 @@ function setLoading(loading) {
 async function analyze(rawValue) {
   const parsed = parseYouTubeUrl(rawValue);
   if (!parsed.ok) {
-    showInputError(parsed.message);
+    showInputError(parsed.message, undefined, { shake: true });
     els.input.focus();
     return;
   }
+  // On phones, close the keyboard so the video card has room when it arrives.
+  if (touch) els.input.blur();
   clearInputError();
   // Show the clean link (drops share text and tracking parameters such as ?si=).
   if (els.input.value.trim() !== parsed.url) els.input.value = parsed.url;
@@ -209,7 +270,9 @@ els.input.addEventListener('input', () => {
 // Pasting a valid link starts right away.
 els.input.addEventListener('paste', () => {
   setTimeout(() => {
-    if (parseYouTubeUrl(els.input.value).ok) analyze(els.input.value);
+    if (!parseYouTubeUrl(els.input.value).ok) return;
+    motion.sweep(els.slot);
+    analyze(els.input.value);
   }, 0);
 });
 
@@ -226,6 +289,7 @@ els.paste.addEventListener('click', async () => {
       return;
     }
     els.input.value = text;
+    motion.sweep(els.slot);
     analyze(text);
   } catch {
     els.input.focus();
@@ -245,18 +309,23 @@ document.addEventListener('keydown', (event) => {
 
 // ── Video preview ────────────────────────────────────────────────────────
 
+/** Loads the thumbnail. Until it arrives (or if it never does) the frame shows a colour-bar test card. */
 function setThumbnail(info) {
   const img = els.thumb;
+  els.thumbFrame.removeAttribute('data-ready');
   let usedFallback = false;
   const fallback = () => {
-    if (usedFallback || !info.thumbnailFallback) return;
+    if (usedFallback || !info.thumbnailFallback) return false;
     usedFallback = true;
     img.src = info.thumbnailFallback;
+    return true;
   };
   img.onerror = fallback;
-  // YouTube answers a missing high-resolution thumbnail with a 120×90 grey placeholder.
   img.onload = () => {
-    if (img.naturalWidth > 0 && img.naturalWidth <= 120) fallback();
+    // YouTube answers a missing high-resolution thumbnail with a 120×90 grey placeholder.
+    if (img.naturalWidth > 0 && img.naturalWidth <= 120 && fallback()) return;
+    els.thumbFrame.setAttribute('data-ready', '');
+    motion.tuneIn(img);
   };
   img.src = info.thumbnail;
 }
@@ -291,6 +360,8 @@ function renderInfo(info) {
 
   renderOptions(els.videoList, info.video, info);
   renderOptions(els.audioList, info.audio, info);
+  // A new video arrives with the card's own entrance, not a tab-switch slide.
+  for (const tab of els.tabs) delete document.getElementById(tab.getAttribute('aria-controls')).dataset.from;
 
   if (info.sourceAudio?.kbps) {
     els.audioNote.textContent =
@@ -302,21 +373,28 @@ function renderInfo(info) {
   }
 
   els.result.hidden = false;
+  motion.cascade(els.videoList);
+  motion.cascade(els.audioList);
   els.srStatus.textContent = `Found “${info.title}”. Choose a format and quality below.`;
   if (els.result.getBoundingClientRect().top > window.innerHeight * 0.65) {
-    els.result.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    els.result.scrollIntoView({ behavior: motion.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 }
 
 // ── Tabs ─────────────────────────────────────────────────────────────────
 
 function selectTab(tab, { focus = false } = {}) {
+  const from = els.tabs.findIndex((candidate) => candidate.getAttribute('aria-selected') === 'true');
+  const to = els.tabs.indexOf(tab);
+  // The list slides in from the side of the tab you picked; the pill slides to it (CSS).
+  if (from !== to) document.getElementById(tab.getAttribute('aria-controls')).dataset.from = to > from ? 'right' : 'left';
   for (const candidate of els.tabs) {
     const selected = candidate === tab;
     candidate.setAttribute('aria-selected', String(selected));
     candidate.tabIndex = selected ? 0 : -1;
     document.getElementById(candidate.getAttribute('aria-controls')).hidden = !selected;
   }
+  els.tablist.dataset.active = String(to);
   if (focus) tab.focus();
 }
 
@@ -423,8 +501,27 @@ function paintKey(key, view) {
   if (row) paintRow(row, view);
 }
 
+/** Check mark for finished downloads. It draws itself in when the download has just finished. */
+function checkIcon({ draw }) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', draw ? 'check-icon' : 'check-icon is-static');
+  svg.setAttribute('aria-hidden', 'true');
+  const circle = document.createElementNS(ns, 'circle');
+  circle.setAttribute('cx', '12');
+  circle.setAttribute('cy', '12');
+  circle.setAttribute('r', '9.5');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M8.2 12.3l2.6 2.6 5.2-5.4');
+  svg.append(circle, path);
+  return svg;
+}
+
 function paintRow(row, view) {
   const { status } = view;
+  const previous = row.dataset.state;
+  const justEnded = ACTIVE.has(previous) && !ACTIVE.has(status);
   const name = row.dataset.name;
   const progress = $('.option-progress', row);
   const track = $('.track', row);
@@ -453,14 +550,16 @@ function paintRow(row, view) {
     stats.textContent = [formatSpeed(view.speed), formatTimeLeft(view.eta)].filter(Boolean).join(', ');
     setButton(button, 'Cancel', `Cancel ${name} download`, 'btn-quiet');
   } else if (status === 'done') {
-    label.textContent = 'Downloaded';
+    if (previous !== 'done') label.replaceChildren(checkIcon({ draw: justEnded }), 'Downloaded');
     stats.textContent = formatBytes(view.fileSize);
     setButton(button, 'Download again', `Download ${name} again`);
+    if (justEnded) motion.celebrate(row);
   } else if (status === 'error') {
     label.textContent = view.error?.message ?? view.message ?? 'The download failed.';
     label.title = view.error?.detail ?? '';
     stats.textContent = '';
     setButton(button, 'Try again', `Try downloading ${name} again`);
+    if (justEnded) motion.glitch(label);
   } else {
     label.textContent = '';
     stats.textContent = '';
@@ -570,193 +669,6 @@ if (startUrl) {
   els.input.value = startUrl;
   analyze(startUrl);
 }
-// Interactive Multi-Color Aurora Motion
-(() => {
-  const auroraCursor = document.querySelector(".aurora-cursor");
-  if (!auroraCursor) return;
 
-  let targetX = window.innerWidth / 2;
-  let targetY = window.innerHeight * 0.45;
-  let currentX = targetX;
-  let currentY = targetY;
-
-  window.addEventListener("pointermove", (e) => {
-    targetX = e.clientX;
-    targetY = e.clientY;
-  }, { passive: true });
-
-  function animateAurora() {
-    currentX += (targetX - currentX) * 0.08;
-    currentY += (targetY - currentY) * 0.08;
-
-    auroraCursor.style.transform = `translate3d(${currentX - 230}px, ${currentY - 230}px, 0)`;
-
-    requestAnimationFrame(animateAurora);
-  }
-
-  requestAnimationFrame(animateAurora);
-})();
-// Fetchly UI Animations Controller (Equalizer, Options Cascade & Checkmark Morph)
-(() => {
-  // 1. Activate the logo equalizer while the spinner is visible
-  function syncAnalyzingState() {
-    const activeSpinner = Array.from(document.querySelectorAll(".spinner"))
-      .some((el) => !el.hidden && el.offsetParent !== null);
-    document.body.classList.toggle("is-analyzing", activeSpinner);
-  }
-
-  // 5. Cascade quality options in sequence
-  function cascadeOptions(container = document) {
-    const options = container.querySelectorAll(".option");
-    options.forEach((opt, index) => {
-      opt.classList.remove("option-animate");
-      void opt.offsetWidth; // Reflow trigger
-      opt.style.setProperty("--stagger-delay", `${Math.min(index * 55, 450)}ms`);
-      opt.classList.add("option-animate");
-    });
-  }
-
-  // 6. Add the morphing SVG checkmark after a download finishes
-  function injectDoneCheckmark(optionEl) {
-    if (optionEl.getAttribute("data-state") !== "done") return;
-    const label = optionEl.querySelector(".progress-label");
-    if (!label || label.querySelector(".check-morph")) return;
-
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("class", "check-morph");
-    svg.setAttribute("aria-hidden", "true");
-
-    const circle = document.createElementNS(svgNS, "circle");
-    circle.setAttribute("cx", "12");
-    circle.setAttribute("cy", "12");
-    circle.setAttribute("r", "9.5");
-
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("d", "M8.2 12.3l2.6 2.6 5.2-5.4");
-
-    svg.appendChild(circle);
-    svg.appendChild(path);
-    label.prepend(svg);
-  }
-
-  // Detect DOM changes with MutationObserver
-  const uiObserver = new MutationObserver((mutations) => {
-    let shouldCascade = false;
-
-    for (const m of mutations) {
-      if (m.type === "attributes") {
-        if (m.attributeName === "hidden" && m.target.classList?.contains("spinner")) {
-          syncAnalyzingState();
-        }
-        if (m.attributeName === "data-state" && m.target.classList?.contains("option")) {
-          injectDoneCheckmark(m.target);
-        }
-        if (m.attributeName === "hidden" && m.target.classList?.contains("panel") && !m.target.hidden) {
-          shouldCascade = true;
-        }
-      }
-
-      if (m.type === "childList" && m.addedNodes.length > 0) {
-        m.addedNodes.forEach((node) => {
-          if (node.nodeType !== 1) return;
-          if (node.classList?.contains("spinner") || node.querySelector?.(".spinner")) {
-            syncAnalyzingState();
-          }
-          if (node.classList?.contains("option") || node.querySelector?.(".option")) {
-            shouldCascade = true;
-          }
-        });
-      }
-    }
-
-    if (shouldCascade) {
-      cascadeOptions();
-    }
-  });
-
-  uiObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["hidden", "data-state"]
-  });
-})();
-// Dark / Light Mode Toggle Rotate Trigger
-(() => {
-  const themeBtn = document.querySelector("header .icon-btn");
-  if (!themeBtn) return;
-
-  themeBtn.addEventListener("click", () => {
-    themeBtn.classList.remove("theme-spin");
-    void themeBtn.offsetWidth; // Force a reflow to restart the animation
-    themeBtn.classList.add("theme-spin");
-  });
-})();
-// Fetchly Premium Motion Suite Controller (1, 2, 3)
-(() => {
-  // 1. Move the specular glass border glow based on the cursor position
-  document.addEventListener("pointermove", (e) => {
-    document.querySelectorAll(".slot, .panel").forEach((card) => {
-      if (card.hidden || card.offsetParent === null) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--glow-x", `${(e.clientX - rect.left).toFixed(1)}px`);
-      card.style.setProperty("--glow-y", `${(e.clientY - rect.top).toFixed(1)}px`);
-    });
-  }, { passive: true });
-
-  // 2. Smoothly slide the pill indicator between the MP4 and MP3 tabs
-  function updateTabGliders() {
-    document.querySelectorAll(".tabs").forEach((tabsEl) => {
-      if (tabsEl.offsetParent === null) return;
-
-      let glider = tabsEl.querySelector(".tab-glider");
-      if (!glider) {
-        glider = document.createElement("span");
-        glider.className = "tab-glider";
-        glider.setAttribute("aria-hidden", "true");
-        tabsEl.prepend(glider);
-        tabsEl.classList.add("has-glider");
-      }
-
-      const activeTab = tabsEl.querySelector('.tab[aria-selected="true"]');
-      if (activeTab) {
-        glider.style.width = `${activeTab.offsetWidth}px`;
-        glider.style.transform = `translateX(${activeTab.offsetLeft}px)`;
-      }
-    });
-  }
-
-  // 3. Run the input box light sweep after a paste
-  function triggerPasteSweep() {
-    const slot = document.querySelector(".slot");
-    if (!slot) return;
-    slot.classList.remove("paste-flash");
-    void slot.offsetWidth; // Reflow trigger
-    slot.classList.add("paste-flash");
-  }
-
-  const slotEl = document.querySelector(".slot");
-  if (slotEl) {
-    slotEl.addEventListener("paste", triggerPasteSweep);
-    slotEl.querySelectorAll('button:not([type="submit"])').forEach((btn) => {
-      btn.addEventListener("click", triggerPasteSweep);
-    });
-  }
-
-  // Watch tab changes and screen size changes
-  const motionObserver = new MutationObserver(() => {
-    updateTabGliders();
-  });
-
-  motionObserver.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["aria-selected", "hidden"]
-  });
-
-  window.addEventListener("resize", updateTabGliders, { passive: true });
-  updateTabGliders();
-})();
+// Mouse-only effects: the background glow trails the pointer and the glass edges catch the light.
+motion.initPointerEffects([els.slot, els.result]);

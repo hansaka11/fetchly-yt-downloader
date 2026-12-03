@@ -66,7 +66,7 @@ function printBanner() {
   const row = (label, value) => console.log(`  ${label.padEnd(8)} ${value}`);
   const status = (tool) => (tool.available ? `${tool.version}  (${tool.source})` : 'not found');
 
-  console.log(`\n  Downlink is running${config.demo ? ' in demo mode' : ''}\n`);
+  console.log(`\n  Fetchly is running${config.demo ? ' in demo mode' : ''}\n`);
   urls.forEach(([label, url]) => row(label, url));
   console.log('');
   row('yt-dlp', status(tools.ytdlp));

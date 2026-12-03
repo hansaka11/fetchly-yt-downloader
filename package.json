@@ -1,5 +1,5 @@
 {
-  "name": "downlink-yt-downloader",
+  "name": "fetchly-yt-downloader",
   "version": "1.0.0",
   "description": "Local YouTube video and audio downloader web app (Express + yt-dlp + Tailwind CSS) for educational and testing use.",
   "private": true,

@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/shared/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -32,11 +32,20 @@
       ]
     },
     {
-      "source": "/shared/(.*)",
+      "source": "/fonts/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=3600, stale-while-revalidate=86400"
+          "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.svg|favicon-32.png|apple-touch-icon.png|og-image.jpg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
         }
       ]
     }

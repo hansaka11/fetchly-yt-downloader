@@ -60,7 +60,7 @@ test('presents the details the page needs', () => {
 });
 
 test('only links to YouTube channel pages', () => {
-  assert.equal(presentInfo({ ...info, channel_url: 'https://www.youtube.com/@DownlinkDemo' }).channelUrl, 'https://www.youtube.com/@DownlinkDemo');
+  assert.equal(presentInfo({ ...info, channel_url: 'https://www.youtube.com/@FetchlyDemo' }).channelUrl, 'https://www.youtube.com/@FetchlyDemo');
   assert.equal(presentInfo({ ...info, channel_url: 'javascript:alert(1)' }).channelUrl, null);
   assert.equal(presentInfo({ ...info, channel_url: 'https://evil.example/@x' }).channelUrl, null);
 });

@@ -16,7 +16,7 @@ let context;
 let tmpDir;
 
 before(async () => {
-  tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'downlink-test-'));
+  tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'fetchly-test-'));
   const config = loadConfig({
     argv: [],
     env: {},
@@ -148,7 +148,7 @@ test('returns video details and download options', async () => {
   const { status, body } = await api(`/api/info?url=${encodeURIComponent(VIDEO)}`);
   assert.equal(status, 200);
   assert.equal(body.title, 'City lights timelapse (demo sample)');
-  assert.equal(body.channel, 'Downlink Demo');
+  assert.equal(body.channel, 'Fetchly Demo');
   assert.equal(body.duration, 754);
   assert.deepEqual(body.video.map((o) => o.quality), ['1080', '720', '480', '360']);
   assert.deepEqual(body.audio.map((o) => o.quality), ['320', '128']);

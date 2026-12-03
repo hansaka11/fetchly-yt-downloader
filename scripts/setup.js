@@ -72,7 +72,7 @@ function releaseAsset() {
 async function get(url) {
   let response;
   try {
-    response = await fetch(url, { headers: { 'User-Agent': 'downlink-setup' } });
+    response = await fetch(url, { headers: { 'User-Agent': 'fetchly-setup' } });
   } catch (err) {
     const reason = err.cause?.code || err.cause?.message || err.message;
     throw new SetupError(`Couldn't reach GitHub to download yt-dlp (${reason}). Check your internet connection and try again.`);
@@ -134,7 +134,7 @@ async function moveIntoPlace(from, to) {
     await fs.rename(from, to);
   } catch (err) {
     if (IS_WINDOWS && ['EPERM', 'EBUSY', 'EACCES'].includes(err.code)) {
-      throw new SetupError(`${relative(to)} is in use. Stop the Downlink server (Ctrl+C in its terminal), then run "npm run setup" again.`);
+      throw new SetupError(`${relative(to)} is in use. Stop the Fetchly server (Ctrl+C in its terminal), then run "npm run setup" again.`);
     }
     throw err;
   }
@@ -213,14 +213,14 @@ async function report() {
 async function main() {
   const major = Number(process.versions.node.split('.')[0]);
   if (major < MIN_NODE) {
-    console.error(`\n  Downlink needs Node.js ${MIN_NODE} or newer (you have ${process.versions.node}). Install the LTS version from https://nodejs.org\n`);
+    console.error(`\n  Fetchly needs Node.js ${MIN_NODE} or newer (you have ${process.versions.node}). Install the LTS version from https://nodejs.org\n`);
     process.exitCode = 1;
     return;
   }
   if (rerunWithProxySupport()) return;
 
   say();
-  say('Downlink setup');
+  say('Fetchly setup');
   say();
   try {
     await installYtdlp();

@@ -5,6 +5,8 @@ import { test } from 'node:test';
 import { apiUrl } from '../public/js/api.js';
 
 const configScript = await readFile(new URL('../public/js/config.js', import.meta.url), 'utf8');
+// The backend address lives in one place (public/js/config.js); the test reads it from there.
+const PRODUCTION_API_URL = configScript.match(/PRODUCTION_API_URL = '([^']+)'/)[1];
 
 function configuredApiBase(hostname) {
   const context = { window: { location: { hostname } } };
@@ -15,7 +17,8 @@ function configuredApiBase(hostname) {
 test('uses relative API paths on local hosts and the production backend elsewhere', () => {
   assert.equal(configuredApiBase('localhost'), '');
   assert.equal(configuredApiBase('127.0.0.1'), '');
-  assert.equal(configuredApiBase('fetchly.vercel.app'), 'https://fetchly-api.onrender.com');
+  assert.equal(configuredApiBase('fetchly.vercel.app'), PRODUCTION_API_URL.replace(/\/+$/, ''));
+  assert.match(configuredApiBase('fetchly.vercel.app'), /^https:\/\/[^/]+$/);
 });
 
 test('joins API paths without double slashes', (t) => {

@@ -59,7 +59,7 @@ export function loadConfig({ argv = process.argv.slice(2), env = process.env, ov
     cookiesFromBrowser: env.YTDLP_COOKIES_FROM_BROWSER || '',
     remoteComponents: (env.YTDLP_REMOTE_COMPONENTS || '').split(/[\s,]+/).filter(Boolean),
 
-    tmpDir: env.TMP_DIR ? path.resolve(ROOT_DIR, env.TMP_DIR) : path.join(os.tmpdir(), 'downlink-yt-downloader'),
+    tmpDir: env.TMP_DIR ? path.resolve(ROOT_DIR, env.TMP_DIR) : path.join(os.tmpdir(), 'fetchly-yt-downloader'),
     maxConcurrentDownloads: Math.max(1, intEnv(env, 'MAX_CONCURRENT_DOWNLOADS', 2)),
     fileTtlMs: Math.max(1, intEnv(env, 'FILE_TTL_MINUTES', 30)) * 60_000,
     infoCacheTtlMs: intEnv(env, 'INFO_CACHE_MINUTES', 20) * 60_000,
