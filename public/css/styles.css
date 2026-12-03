@@ -2311,3 +2311,9 @@ body::before {
     transition: none !important;
   }
 }
+/* =========================================================
+   FIX: CLIP PASTE LIGHT-SWEEP INSIDE INPUT BOX (.slot)
+   ========================================================= */
+.slot {
+  overflow: hidden !important;
+}
