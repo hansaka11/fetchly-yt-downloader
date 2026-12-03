@@ -65,10 +65,10 @@ export async function createContext(config) {
 export function createApp(context) {
   const { config } = context;
   const app = express();
-  // SnapDeploy reverse proxy හරහා එන සැබෑ IP හඳුනා ගැනීමට
+  // Read the real client IP through the SnapDeploy reverse proxy
 app.set("trust proxy", 1);
 
-// සියලුම Requests (OPTIONS සහ 429 දෝෂ ඇතුළුව) සඳහා පළමුව CORS Headers යෙදීම
+// Apply CORS headers first to every request, including OPTIONS and 429 responses
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   const allowed = (process.env.ALLOWED_ORIGIN || "*")

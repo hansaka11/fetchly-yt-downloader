@@ -20,17 +20,17 @@ test('removes control and direction-override characters', () => {
   assert.equal(sanitizeFileName('line one\nline two\tend'), 'line one line two end');
 });
 
-test('keeps zero-width joiners, which Sinhala and emoji need', () => {
+test('keeps zero-width joiners used in scripts and emoji', () => {
   const zwj = char(0x200d);
-  const sriLanka = `ශ්${zwj}රී ලංකා`;
-  assert.equal(sanitizeFileName(sriLanka), sriLanka);
+  const joinedScript = `A${zwj}B Script`;
+  assert.equal(sanitizeFileName(joinedScript), joinedScript);
   const family = `👨${zwj}👩${zwj}👧`;
   assert.equal(sanitizeFileName(family), family);
 });
 
 test('truncates long titles by bytes without splitting characters', () => {
   const zwj = char(0x200d);
-  for (const unit of ['සිංහල ', `ශ්${zwj}රී `, '👨‍👩‍👧 ', 'Formula 1 ']) {
+  for (const unit of ['English ', `A${zwj}B `, '👨‍👩‍👧 ', 'Formula 1 ']) {
     const original = unit.repeat(60);
     const out = sanitizeFileName(original, 120);
     assert.ok(Buffer.byteLength(out) <= 120, `${Buffer.byteLength(out)} bytes`);

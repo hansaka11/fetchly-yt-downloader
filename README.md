@@ -194,5 +194,3 @@ fetchly-yt-downloader/
 
 This project is intended for personal and educational use. Only download videos you own, have explicit permission to save, or that are licensed for reuse. Respect YouTube's Terms of Service and applicable copyright laws.
 ```
-
-ඔබේ ව්‍යාපෘතියේ පවතින `README.md` ගොනුවේ ඇති පැරණි කොටස් ඉවත් කර මෙම යාවත්කාලීන කළ අන්තර්ගතය Paste කර GitHub වෙත Push කරන්න.

@@ -54,7 +54,7 @@ export function formatDate(isoDate) {
 }
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-/** First visible character of a name, for the channel avatar (works for Sinhala, emoji, etc.). */
+/** First visible character of a name, for the channel avatar (works for complex scripts, emoji, etc.). */
 export function initial(name) {
   const first = graphemes.segment(String(name ?? '').trim())[Symbol.iterator]().next().value;
   return first ? first.segment.toLocaleUpperCase() : '?';

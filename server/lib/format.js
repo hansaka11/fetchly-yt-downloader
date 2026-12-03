@@ -2,14 +2,14 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 // Control characters, zero-width spaces and bidirectional controls. The
 // latter can disguise a file extension: "song" + U+202E + "gnp.exe" displays as "songexe.png".
-// Zero-width joiners (U+200C/U+200D) are kept: Sinhala conjuncts and emoji sequences need them.
+// Zero-width joiners (U+200C/U+200D) are kept: script conjuncts and emoji sequences need them.
 const INVISIBLE = /[\u0000-\u001f\u007f\u061c\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 const RESERVED = /[<>:"/\\|?*]+/g;
 const WINDOWS_DEVICE = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 
 /**
  * Makes a string safe to use as a file name on Windows, macOS and Linux.
- * Truncates by UTF-8 bytes at grapheme boundaries, so Sinhala, Tamil, emoji
+ * Truncates by UTF-8 bytes at grapheme boundaries, so complex-script, emoji,
  * and other multi-byte titles are never cut mid-character.
  */
 export function sanitizeFileName(name, maxBytes = 180) {

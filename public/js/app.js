@@ -598,14 +598,14 @@ if (startUrl) {
 })();
 // Fetchly UI Animations Controller (Equalizer, Options Cascade & Checkmark Morph)
 (() => {
-  // 1. Spinner එක පෙනෙන විට Logo Equalizer එක ස්වයංක්‍රීයව ක්‍රියාත්මක කිරීම
+  // 1. Activate the logo equalizer while the spinner is visible
   function syncAnalyzingState() {
     const activeSpinner = Array.from(document.querySelectorAll(".spinner"))
       .some((el) => !el.hidden && el.offsetParent !== null);
     document.body.classList.toggle("is-analyzing", activeSpinner);
   }
 
-  // 5. Quality Options පිළිවෙළට Cascade කිරීම
+  // 5. Cascade quality options in sequence
   function cascadeOptions(container = document) {
     const options = container.querySelectorAll(".option");
     options.forEach((opt, index) => {
@@ -616,7 +616,7 @@ if (startUrl) {
     });
   }
 
-  // 6. Download අවසන් වූ විට Morphing SVG Checkmark එක එක් කිරීම
+  // 6. Add the morphing SVG checkmark after a download finishes
   function injectDoneCheckmark(optionEl) {
     if (optionEl.getAttribute("data-state") !== "done") return;
     const label = optionEl.querySelector(".progress-label");
@@ -641,7 +641,7 @@ if (startUrl) {
     label.prepend(svg);
   }
 
-  // DOM වෙනස්කම් ස්වයංක්‍රීයව හඳුනා ගැනීම (MutationObserver)
+  // Detect DOM changes with MutationObserver
   const uiObserver = new MutationObserver((mutations) => {
     let shouldCascade = false;
 
@@ -690,13 +690,13 @@ if (startUrl) {
 
   themeBtn.addEventListener("click", () => {
     themeBtn.classList.remove("theme-spin");
-    void themeBtn.offsetWidth; // Animation එක නැවත ආරම්භ කිරීමට (Reflow)
+    void themeBtn.offsetWidth; // Force a reflow to restart the animation
     themeBtn.classList.add("theme-spin");
   });
 })();
 // Fetchly Premium Motion Suite Controller (1, 2, 3)
 (() => {
-  // 1. Specular Glass Border Glow (කර්සරය තිබෙන ස්ථානයට අනුව වීදුරු දාරය දිලිසීම)
+  // 1. Move the specular glass border glow based on the cursor position
   document.addEventListener("pointermove", (e) => {
     document.querySelectorAll(".slot, .panel").forEach((card) => {
       if (card.hidden || card.offsetParent === null) return;
@@ -706,7 +706,7 @@ if (startUrl) {
     });
   }, { passive: true });
 
-  // 2. Sliding Pill Tab Indicator (MP4 / MP3 ටැබ් අතර සුමටව ලිස්සා යාම)
+  // 2. Smoothly slide the pill indicator between the MP4 and MP3 tabs
   function updateTabGliders() {
     document.querySelectorAll(".tabs").forEach((tabsEl) => {
       if (tabsEl.offsetParent === null) return;
@@ -728,7 +728,7 @@ if (startUrl) {
     });
   }
 
-  // 3. Input Box Paste Light-Sweep (Paste කළ විට ආලෝක ධාරාවක් ගමන් කිරීම)
+  // 3. Run the input box light sweep after a paste
   function triggerPasteSweep() {
     const slot = document.querySelector(".slot");
     if (!slot) return;
@@ -745,7 +745,7 @@ if (startUrl) {
     });
   }
 
-  // Tab මාරු වීම් සහ Screen size වෙනස් වීම් නිරීක්ෂණය කිරීම
+  // Watch tab changes and screen size changes
   const motionObserver = new MutationObserver(() => {
     updateTabGliders();
   });

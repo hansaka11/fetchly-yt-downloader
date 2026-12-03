@@ -1590,7 +1590,7 @@
   will-change: transform;
 }
 
-/* 1. රතු-තැඹිලි වර්ණය (Coral / Crimson) */
+/* 1. Red-orange colors (Coral / Crimson) */
 .blob-1 {
   width: 480px;
   height: 480px;
@@ -1600,7 +1600,7 @@
   animation: auroraFloat1 16s ease-in-out infinite alternate;
 }
 
-/* 2. දම්-නිල් වර්ණය (Violet / Indigo) */
+/* 2. Purple-blue colors (Violet / Indigo) */
 .blob-2 {
   width: 520px;
   height: 520px;
@@ -1610,7 +1610,7 @@
   animation: auroraFloat2 20s ease-in-out infinite alternate;
 }
 
-/* 3. සයන්-කොළ වර්ණය (Cyan / Emerald) */
+/* 3. Cyan-green colors (Cyan / Emerald) */
 .blob-3 {
   width: 420px;
   height: 420px;
@@ -1620,7 +1620,7 @@
   animation: auroraFloat3 18s ease-in-out infinite alternate;
 }
 
-/* මවුස් කර්සරය අනුගමනය කරන Aurora Glow වළල්ල */
+/* Mouse-following Aurora glow ring */
 .aurora-cursor {
   position: absolute;
   top: 0;
@@ -1639,7 +1639,7 @@
   transform: translate3d(-50%, -50%, 0);
 }
 
-/* ස්වයංක්‍රීය Aurora චලන රටා */
+/* Automatic Aurora motion patterns */
 @keyframes auroraFloat1 {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -1670,7 +1670,7 @@
   }
 }
 
-/* ප්‍රධාන අන්තර්ගතය Aurora පසුබිමට ඉහළින් තැබීම */
+/* Keep primary content above the Aurora background */
 header,
 main,
 footer {
@@ -1733,7 +1733,7 @@ body.is-analyzing .signal-bars {
   }
 }
 
-/* 2. Staggered Hero Entrance (පිටුව විවෘත වන විට පිළිවෙළට මතු වීම) */
+/* 2. Staggered hero entrance when the page opens */
 .headline,
 .lede,
 .slot,
@@ -1905,7 +1905,7 @@ footer    { animation-delay: 0.35s; }
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* Accessibility: Reduced Motion සක්‍රීය කර ඇති අයට බාධා නොවීමට */
+/* Accessibility: Avoid motion for users who enable reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .signal-bars, .headline, .lede, .slot, footer,
   .btn::after, .panel, .option, .track-fill::after {
@@ -1918,7 +1918,7 @@ footer    { animation-delay: 0.35s; }
    GLASSMORPHISM EFFECT (Video Card & Input Box)
    ========================================================= */
 
-/* Dark Mode සඳහා Frosted Glass පෙනුම */
+/* Frosted glass appearance for dark mode */
 .dark .panel,
 .dark .slot {
   background: rgba(33, 35, 41, 0.58) !important;
@@ -1927,12 +1927,12 @@ footer    { animation-delay: 0.35s; }
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
 }
 
-/* Video Card එකට ඉතා සියුම් වීදුරු දාරයක් (Subtle Glass Edge) */
+/* Subtle glass edge for video cards */
 .dark .panel {
   border: 1px solid rgba(255, 255, 255, 0.09) !important;
 }
 
-/* Card එක ඇතුළත ඇති ඉරි (Dividers) සහ Tabs වීදුරු පෙනුමට ගැළපීම */
+/* Match dividers and tabs to the glass appearance */
 .dark .option,
 .dark .panel .border-line {
   border-color: rgba(255, 255, 255, 0.08) !important;
@@ -1947,7 +1947,7 @@ footer    { animation-delay: 0.35s; }
   box-shadow: none !important;
 }
 
-/* Light Mode එකට මාරු වූ විටත් Glass පෙනුම ලස්සනට පවත්වා ගැනීම */
+/* Preserve the glass appearance in light mode */
 :root:not(.dark) .panel,
 :root:not(.dark) .slot {
   background: rgba(255, 255, 255, 0.65) !important;
@@ -1964,7 +1964,7 @@ footer    { animation-delay: 0.35s; }
    ENHANCED AURORA OPACITY & GLASS BUTTON HOVER
    ========================================================= */
 
-/* 1. Glass card එක තුළින් වර්ණ පැහැදිලිව පෙනීමට Aurora දීප්තිය වැඩි කිරීම */
+/* 1. Increase Aurora brightness so colors remain clear inside glass cards */
 .dark .aurora-blob {
   opacity: 0.35;
 }
@@ -1980,7 +1980,7 @@ footer    { animation-delay: 0.35s; }
   );
 }
 
-/* 2. Download බොත්තම්වලට (.btn-outline) මෘදු Glass පෙනුමක් සහ Hover Glow ලබා දීම */
+/* 2. Add a soft glass appearance and hover glow to download buttons */
 .dark .btn-outline {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.16);
@@ -1996,7 +1996,7 @@ footer    { animation-delay: 0.35s; }
   transform: translateY(-1px);
 }
 
-/* 3. Paste බොත්තමට (.btn-quiet) Glass Hover පෙනුමක් ලබා දීම */
+/* 3. Add a glass hover effect to the paste button */
 .dark .btn-quiet {
   background: rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(8px);
@@ -2007,7 +2007,7 @@ footer    { animation-delay: 0.35s; }
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* Light Mode සඳහා Glass Button Hover ගැළපීම */
+/* Glass button hover effect for light mode */
 :root:not(.dark) .btn-outline {
   background: rgba(255, 255, 255, 0.45);
   border-color: rgba(22, 24, 29, 0.18);
@@ -2032,7 +2032,7 @@ header .icon-btn {
   transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Glassmorphism තේමාවට ගැළපෙන Hover පසුබිම */
+/* Hover background that matches the glassmorphism theme */
 .dark header .icon-btn:hover {
   background: rgba(255, 255, 255, 0.1);
 }
@@ -2041,7 +2041,7 @@ header .icon-btn {
   background: rgba(22, 24, 29, 0.08);
 }
 
-/* අයිකනය මතට කර්සරය ගෙන යන විට සියුම් ඇල වීම (Hover Tilt) */
+/* Subtle icon tilt on hover */
 header .icon-btn svg {
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   will-change: transform, opacity;
@@ -2051,7 +2051,7 @@ header .icon-btn:hover svg {
   transform: rotate(22deg) scale(1.1);
 }
 
-/* Click කළ විට අයිකනය කැරකෙමින් මාරු වීම */
+/* Rotate the icon with a spin on click */
 header .icon-btn.theme-spin svg {
   animation: themeIconRotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
@@ -2079,7 +2079,7 @@ header .icon-btn.theme-spin svg {
    NEW FETCHLY PLAY + DOWNLOAD BRAND LOGO
    ========================================================= */
 .brand-logo {
-  width: 2.25rem !important;   /* අයිකනය තවත් ලොකු කිරීමට මෙය 2.5rem හෝ 2.75rem ලෙස වෙනස් කළ හැක */
+  width: 2.25rem !important;   /* The icon may also use 2.5rem or 2.75rem */
   height: 2.25rem !important;
   flex: none;
   object-fit: contain;
@@ -2093,7 +2093,7 @@ header a:hover .brand-logo,
   filter: drop-shadow(0 5px 14px rgba(255, 95, 46, 0.55));
 }
 
-/* වීඩියෝ link එක analyze වන විට ඊතලය පහළට චලනය වීම */
+/* Move the arrow downward while the video link is being analyzed */
 body.is-analyzing .brand-arrow {
   animation: arrowPulseDrop 0.85s ease-in-out infinite;
 }
@@ -2107,7 +2107,7 @@ body.is-analyzing .brand-arrow {
    FETCHLY PREMIUM MOTION SUITE (1, 2, 3, 6, 7)
    ========================================================= */
 
-/* 1. Specular Glass Border Glow (කර්සරය ළං වන විට දිලිසෙන වීදුරු දාරය) */
+/* 1. Specular glass border glow that brightens near the cursor */
 .slot,
 .panel {
   position: relative;
@@ -2151,7 +2151,7 @@ body.is-analyzing .brand-arrow {
   opacity: 1;
 }
 
-/* 2. Sliding Pill Tab Indicator (MP4 / MP3 ටැබ් අතර ලිස්සා යන පසුබිම) */
+/* 2. Sliding pill tab indicator between MP4 and MP3 tabs */
 .tabs {
   position: relative;
 }
